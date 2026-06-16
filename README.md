@@ -8,8 +8,16 @@ An interactive dashboard demonstrating three key methods for extracting human-re
 
 Everything runs live in the browser on a synthetic 2D dataset, mapping out decision boundaries and rules dynamically.
 
+## Tabs
+
+- **Demos** — the three live methods, driven by sliders.
+- **Slides** — a built-in presentation deck (the assignment's presentation requirement). It covers how the algorithms work and their innovations, how the generated code works, and how the project was built with GenAI. Navigate with the arrow keys or Space, click a dot to jump, and press **F** / **Present** for fullscreen. One slide is a live, clickable demo.
+- **Story** — the narrative motivation for rule extraction.
+- **How the code works** — a plain-language tour of the implementation.
+- **Cheat sheet** — a comparison table of the methods.
+
 ## Getting Started
 
 1. Set up a React application (e.g., via Vite).
-2. Copy the interactive playground component (`RuleExtractionPlayground_3.jsx`) into the project (e.g., as the main entry point or component).
-3. Run the application locally to interact with the visualizations.
+2. Copy the interactive playground component (`RuleExtractionPlayground_6.jsx`) into the project as the main component (it `export default`s an `App`).
+3. Run the application locally to interact with the visualizations and present the slides.

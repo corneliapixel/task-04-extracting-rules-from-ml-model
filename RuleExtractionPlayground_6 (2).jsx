@@ -456,6 +456,7 @@ export default function App() {
         <div style={{ display: "flex", gap: 6, marginBottom: 22, flexWrap: "wrap" }}>
           {tabBtn("demo", "Demos")}
           {tabBtn("story", "Story")}
+          {tabBtn("slides", "Slides")}
           {tabBtn("code", "How the code works")}
           {tabBtn("cheat", "Cheat sheet")}
         </div>
@@ -553,6 +554,7 @@ export default function App() {
         )}
 
         {tab === "story" && <Story />}
+        {tab === "slides" && <Slides />}
         {tab === "code" && <CodeExplain />}
         {tab === "cheat" && <Cheat />}
 
@@ -563,6 +565,204 @@ export default function App() {
       </div>
     </div>
   );
+}
+
+function Slides() {
+  const slides = [
+    {
+      kind: "title",
+      eyebrow: "Explainable Machine Learning · Task 04",
+      title: "Extracting Rules from ML Models",
+      sub: "Turning an opaque classifier into plain IF–THEN rules a human can read, check, and trust.",
+    },
+    {
+      eyebrow: "The problem",
+      title: "Accurate is not the same as explainable",
+      points: [
+        "Random forests, boosting and neural nets are highly accurate and effectively opaque — you see an output, not a reason.",
+        "A doctor, an auditor, or a denied applicant cannot act on “probability 0.87”. They need a reason in words.",
+        "Accountability and regulation increasingly make “just trust the model” insufficient on its own.",
+      ],
+      foot: "Rule extraction is the bridge: keep the accurate model, produce reasons you can defend.",
+    },
+    {
+      eyebrow: "The core idea",
+      title: "Treat the model as an oracle",
+      body: "We never inspect the model's internals. We feed it inputs, record its outputs, and fit something simple — made of rules — to that input→output behaviour. Because we only use predictions, the same approach works on any model. That property is called model-agnostic.",
+      flow: ["Inputs", "Black box", "Outputs", "Rule learner", "IF–THEN rules"],
+    },
+    {
+      eyebrow: "Two appetites",
+      title: "Global rules vs. local rules",
+      twoCol: [
+        { h: "GLOBAL", sub: "One rule book for the whole model", items: ["Approximates the model everywhere", "Good for governance, audit, trust", "Methods: surrogate tree, decision set"] },
+        { h: "LOCAL", sub: "One rule for a single decision", items: ["Explains one specific prediction", "Good for “why was MY case decided so?”", "Methods: anchors, LIME"] },
+      ],
+      foot: "Different jobs — you usually want both.",
+    },
+    {
+      eyebrow: "Method 1 · Global",
+      title: "Decision-tree surrogate",
+      body: "Train a shallow tree to mimic the black box, then read each root-to-leaf path as a rule.",
+      points: [
+        "Split: at each node, keep the split that most reduces Gini impurity.",
+        "Recurse: until max-depth / min-leaf stops growth — these knobs trade detail for simplicity.",
+        "Read paths: every root→leaf path is one IF–THEN rule; the leaf's majority class is the THEN.",
+      ],
+      foot: "Fidelity = how often the tree's label matches the black box.",
+    },
+    {
+      eyebrow: "Method 2 · Global",
+      title: "Greedy decision set",
+      body: "Instead of one tree, mine a short list of independent rules by sequential covering.",
+      points: [
+        "Grow a short, high-precision conjunction of conditions.",
+        "Keep it if it clears the precision and coverage floors.",
+        "Remove the points it covers, then repeat on what's left.",
+      ],
+      foot: "Result: standalone rules, each readable on its own. Trade-off: they can overlap or leave gaps, and greedy ≠ optimal.",
+    },
+    {
+      eyebrow: "Method 3 · Local",
+      title: "Anchors",
+      body: "A high-precision rule for ONE prediction (Ribeiro, Singh & Guestrin, 2018 — the LIME authors' follow-up). Perturb the other features and watch the prediction; the anchor is the set of conditions that hold the answer in place at least τ of the time.",
+      points: [
+        "Precision (τ): how often the model agrees inside the rule — you set the floor.",
+        "Coverage: how much of the input space the rule applies to — honest about its scope.",
+      ],
+      foot: "Innovation: high-probability precision guarantees via a bandit search — far fewer model calls than brute force.",
+    },
+    {
+      eyebrow: "Choosing a method",
+      title: "There is no free lunch",
+      body: "Every method trades fidelity, coverage and simplicity. You cannot maximise all three — picking a method means picking which one to sacrifice. The demo's sliders ARE this trade-off.",
+    },
+    {
+      eyebrow: "Required point 2",
+      title: "How the generated code works",
+      points: [
+        "Black box: a k-NN classifier stands in for any opaque model; the rule methods only call predict().",
+        "Surrogate tree: CART — split on best Gini reduction, recurse, walk paths into rules.",
+        "Rule miner: sequential covering — grow precise rule, keep, remove covered points, repeat.",
+        "Anchors: sample perturbations in a box, tighten until the model agrees ≥ τ of the time.",
+      ],
+      foot: "Everything runs live in the browser — each rule is computed from the black box on the spot.",
+    },
+    {
+      eyebrow: "Required point 3",
+      title: "How I used GenAI to build this",
+      points: [
+        "Understand: used AI to break the fragmented brief into plain language and find what was being asked.",
+        "Research: learned the methods and concepts (global vs local, model-agnostic, precision, coverage).",
+        "Build: generated the demo app and the slides with AI, refined against the brief.",
+        "Stay in charge: questioned, re-prompted and corrected the output rather than accepting the first version.",
+      ],
+      foot: "GenAI literacy = using the tools to go faster AND staying accountable for every output.",
+    },
+    {
+      kind: "title",
+      eyebrow: "Live demo",
+      title: "Three methods, one black box",
+      sub: "Every rule computed in your browser. Move the sliders and watch fidelity, coverage and precision fight each other. Open the Demos tab to begin.",
+    },
+  ];
+
+  const [i, setI] = useState(0);
+  const s = slides[i];
+  const accent = "#c2410c";
+  const isTitle = s.kind === "title";
+  const go = (d) => setI((p) => Math.min(slides.length - 1, Math.max(0, p + d)));
+
+  return (
+    <div>
+      <div style={{
+        background: isTitle ? "#1c1a16" : "#fff",
+        color: isTitle ? "#f4f1ea" : "#1c1a16",
+        border: "1px solid #e7e2d8", borderRadius: 16, padding: "38px 40px",
+        minHeight: 420, display: "flex", flexDirection: "column",
+        boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
+      }}>
+        <div style={{ fontSize: 12, letterSpacing: 2, fontWeight: 700, color: isTitle ? "#5eead4" : accent, marginBottom: 10 }}>
+          {s.eyebrow.toUpperCase()}
+        </div>
+        <h2 style={{ fontSize: isTitle ? 38 : 28, fontWeight: 800, margin: "0 0 16px", letterSpacing: -0.5, lineHeight: 1.1 }}>
+          {s.title}
+        </h2>
+        {s.sub && <p style={{ fontSize: 18, lineHeight: 1.5, color: isTitle ? "#5eead4" : "#6b6457", margin: 0, maxWidth: 640 }}>{s.sub}</p>}
+        {s.body && <p style={{ fontSize: 16, lineHeight: 1.6, color: "#4a453c", margin: "0 0 16px", maxWidth: 720 }}>{s.body}</p>}
+
+        {s.flow && (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", margin: "6px 0 4px" }}>
+            {s.flow.map((f, k) => (
+              <React.Fragment key={k}>
+                <span style={{
+                  padding: "8px 14px", borderRadius: 8, fontSize: 13.5, fontWeight: 600,
+                  background: k === 1 ? "#1c1a16" : k === 4 ? "#5eead4" : "#f4f1ea",
+                  color: k === 1 ? "#fff" : "#1c1a16",
+                }}>{f}</span>
+                {k < s.flow.length - 1 && <span style={{ color: accent, fontWeight: 700, fontSize: 18 }}>→</span>}
+              </React.Fragment>
+            ))}
+          </div>
+        )}
+
+        {s.points && (
+          <ul style={{ margin: "4px 0 0", paddingLeft: 0, listStyle: "none" }}>
+            {s.points.map((p, k) => (
+              <li key={k} style={{ display: "flex", gap: 12, marginBottom: 12, lineHeight: 1.5, color: "#4a453c", fontSize: 15.5 }}>
+                <span style={{ flexShrink: 0, width: 22, height: 22, borderRadius: 999, background: `${accent}1a`, color: accent, fontWeight: 700, fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center", marginTop: 2 }}>{k + 1}</span>
+                <span>{p}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {s.twoCol && (
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18, marginTop: 4 }}>
+            {s.twoCol.map((c, k) => (
+              <div key={k} style={{ background: "#f4f1ea", borderRadius: 12, padding: "18px 20px" }}>
+                <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 2, color: k === 0 ? "#0d9488" : "#e0356a", marginBottom: 6 }}>{c.h}</div>
+                <div style={{ fontSize: 17, fontWeight: 700, marginBottom: 12 }}>{c.sub}</div>
+                <ul style={{ margin: 0, paddingLeft: 18, color: "#4a453c", fontSize: 14.5, lineHeight: 1.6 }}>
+                  {c.items.map((it, j) => <li key={j} style={{ marginBottom: 4 }}>{it}</li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {s.foot && (
+          <p style={{ marginTop: "auto", paddingTop: 18, fontStyle: "italic", fontSize: 14.5, color: isTitle ? "#9fb4b0" : "#0b5f58" }}>
+            {s.foot}
+          </p>
+        )}
+      </div>
+
+      {/* controls */}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 14 }}>
+        <button onClick={() => go(-1)} disabled={i === 0} style={navBtn(i === 0)}>← Prev</button>
+        <div style={{ display: "flex", gap: 6 }}>
+          {slides.map((_, k) => (
+            <button key={k} onClick={() => setI(k)} aria-label={`Slide ${k + 1}`} style={{
+              width: 9, height: 9, borderRadius: 999, border: "none", padding: 0, cursor: "pointer",
+              background: k === i ? accent : "#d9d2c4",
+            }} />
+          ))}
+        </div>
+        <button onClick={() => go(1)} disabled={i === slides.length - 1} style={navBtn(i === slides.length - 1)}>Next →</button>
+      </div>
+      <div style={{ textAlign: "center", fontSize: 12, color: "#a39a87", marginTop: 8 }}>
+        Slide {i + 1} of {slides.length}
+      </div>
+    </div>
+  );
+}
+function navBtn(disabled) {
+  return {
+    padding: "9px 18px", borderRadius: 999, border: "1px solid #e7e2d8",
+    background: disabled ? "#f4f1ea" : "#1c1a16", color: disabled ? "#c4bcab" : "#f4f1ea",
+    fontWeight: 600, fontSize: 14, cursor: disabled ? "default" : "pointer",
+  };
 }
 
 function Section({ title, accent, badge, children }) {
