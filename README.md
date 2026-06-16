@@ -1,0 +1,15 @@
+# Rule-Extraction Playground
+
+An interactive dashboard demonstrating three key methods for extracting human-readable IF-THEN rules from a trained "black box" machine learning classifier:
+
+1. **Global Decision-Tree Surrogate**: Mimics the opaque model globally by training a shallow decision tree surrogate, allowing rules to be read directly off path decisions.
+2. **Greedy Decision Set (Sequential Covering)**: Mines a set of high-precision conjunctive rules from the data to capture logic patterns globally.
+3. **Local Anchors**: Computes high-precision local rules (bounds) around a specific input point where the model's prediction remains stable.
+
+Everything runs live in the browser on a synthetic 2D dataset, mapping out decision boundaries and rules dynamically.
+
+## Getting Started
+
+1. Set up a React application (e.g., via Vite).
+2. Copy the interactive playground component (`RuleExtractionPlayground_3.jsx`) into the project (e.g., as the main entry point or component).
+3. Run the application locally to interact with the visualizations.
